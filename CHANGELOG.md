@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added officer chat and guild events to the GUILD chat tab
 
+### Changed
+
+- Updated to OneConfig 1.12.1
+
 ### Fixed
 
 - Chat hover now lines up with chat heads on 1.8.9
