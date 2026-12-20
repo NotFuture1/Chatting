@@ -49,9 +49,9 @@ import net.minecraft.client.gui.Font;
 /*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.util.FormattedCharSequence;
 *///?}
-   //? if <26 {
-   /*import net.minecraft.client.gui.GuiGraphics;
-   *///?}
+//? if <26 {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?}
