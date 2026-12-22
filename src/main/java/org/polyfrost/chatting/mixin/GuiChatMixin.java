@@ -93,7 +93,11 @@ public abstract class GuiChatMixin extends GuiScreen implements GuiChatHook {
                 return;
             }
             chatting$searchButton.getInputField().textboxKeyTyped(typedChar, keyCode);
-            ChatSearchingManager.INSTANCE.setLastSearch(chatting$searchButton.getInputField().getText());
+            String query = chatting$searchButton.getInputField().getText();
+            if (!query.equals(ChatSearchingManager.INSTANCE.getLastSearch())) {
+                Minecraft.getMinecraft().ingameGUI.getChatGUI().resetScroll();
+                ChatSearchingManager.INSTANCE.setLastSearch(query);
+            }
         } else if ((Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220) || Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157)) && keyCode == UKeyboard.KEY_TAB) { // either macos super key or ctrl key for any os
             ChatHooks.INSTANCE.switchTab();
         }

@@ -72,6 +72,7 @@ class SearchButton() :
         override fun drawTextBox() {
             if (isEnabled()) {
                 if (!isFocused) isFocused = true
+                setTextColor(if (ChatSearchingManager.invalidRegex) 0xFF6666 else 0xE0E0E0)
                 super.drawTextBox()
             }
         }

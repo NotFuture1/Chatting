@@ -1,3 +1,11 @@
+## Forge 1.8.9 full-message search
+
+Search matches whole messages and keeps every wrapped row, including the sender.
+Plain text ignores case and Minecraft color codes. Try `poineapple`, `on pizza`,
+or `[MVP+]`. Prefix a [RE2](https://github.com/google/re2/wiki/Syntax) expression
+with `re:`, for example `re:poineapple|pizza`. Invalid expressions turn red.
+Use `text:re:` to find the literal prefix. Lookaround and backreferences are unsupported.
+
 # Chatting
 ![Compact Powered by OneConfig](https://polyfrost.org/img/compact_vector.svg)
 ![Dev Workflow Status](https://img.shields.io/github/v/release/Polyfrost/Chatting.svg?style=for-the-badge&color=1452cc&label=release)

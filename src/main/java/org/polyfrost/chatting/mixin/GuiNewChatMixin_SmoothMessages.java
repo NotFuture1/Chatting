@@ -8,7 +8,6 @@ import org.polyfrost.chatting.utils.EaseOutQuart;
 import org.polyfrost.chatting.utils.ModCompatHooks;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Taken from BetterChat under LGPL 3.0
@@ -84,7 +82,7 @@ public abstract class GuiNewChatMixin_SmoothMessages {
 
     @Inject(method = "printChatMessageWithOptionalDeletion", at = @At("HEAD"))
     private void resetPercentage(IChatComponent chatComponent, int chatLineId, CallbackInfo ci) {
-        if (!EnumChatFormatting.getTextWithoutFormattingCodes(chatComponent.getUnformattedText()).toLowerCase(Locale.ENGLISH).contains(ChatSearchingManager.INSTANCE.getLastSearch().toLowerCase(Locale.ENGLISH))) {
+        if (!ChatSearchingManager.matches(chatComponent.getUnformattedText())) {
             return;
         }
         if (ModCompatHooks.getBetterChatSmoothMessages()) {

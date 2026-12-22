@@ -2,7 +2,7 @@ package org.polyfrost.chatting.chat
 
 import cc.polyfrost.oneconfig.libs.caffeine.cache.Cache
 import cc.polyfrost.oneconfig.libs.caffeine.cache.Caffeine
-import cc.polyfrost.oneconfig.libs.universal.wrappers.message.UTextComponent
+import org.polyfrost.chatting.hook.ChatLineHook
 import net.minecraft.client.gui.ChatLine
 import net.minecraft.util.ChatComponentText
 import org.polyfrost.chatting.chat.ChatTabs.currentTabs
@@ -28,11 +28,24 @@ object ChatSearchingManager {
     @JvmStatic
     val cache: Cache<String, List<ChatLine>> = Caffeine.newBuilder().executor(POOL).maximumSize(5000).build()
 
+    private var cachedRows: List<ChatLine>? = null
+    private var cachedSize = -1
+    private var query = ChatQuery("")
     var lastSearch = ""
+        set(value) {
+            if (field == value) return
+            field = value
+            query = ChatQuery(value)
+        }
+
+    private fun queryFor(text: String) = if (text == lastSearch) query else ChatQuery(text)
+
+    @JvmStatic fun matches(message: String) = query.matches(message)
+    val invalidRegex get() = query.invalid
 
     @JvmStatic
     fun filterMessages(text: String, list: List<ChatLine>): List<ChatLine>? {
-        val chatTabMessages = filterChatTabMessages(lastSearch)
+        val chatTabMessages = filterChatTabMessages(text)
         if (chatTabMessages != null) {
             return chatTabMessages
         }
@@ -42,14 +55,18 @@ object ChatSearchingManager {
     @JvmStatic
     fun filterMessages2(text: String, list: List<ChatLine>): List<ChatLine>? {
         if (text.isBlank()) return list
-        val cached = cache.getIfPresent(text)
-        return cached ?: run {
-            cache.put(text, list.filter {
-                UTextComponent.stripFormatting(it.chatComponent.unformattedText).lowercase()
-                    .contains(text.lowercase())
-            })
-            cache.getIfPresent(text)
+        // setChatLine invalidates on arrival, but clear/delete can shrink the list directly.
+        if (cachedRows !== list || cachedSize != list.size) {
+            cache.invalidateAll()
+            cachedRows = list
+            cachedSize = list.size
         }
+        cache.getIfPresent(text)?.let { return it }
+        val result = queryFor(text).filter(list,
+            { (it as? ChatLineHook)?.`chatting$getFullMessage`() ?: it },
+            { it.chatComponent.unformattedText })
+        cache.put(text, result)
+        return result
     }
 
     @JvmStatic
@@ -62,7 +79,7 @@ object ChatSearchingManager {
                 list.add(ChatLine(0, ChatComponentText(message), 0))
                 ChatHook.lineVisible = false
             }
-            return filterMessages2(text, list)
+            return queryFor(text).filter(list, { it }, { it.chatComponent.unformattedText })
         }
         return null
     }
