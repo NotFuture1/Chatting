@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Chat hover now lines up with chat heads on 1.8.9
 - Fixed the PARTY and PM chat tabs missing messages that other mods recolor or shorten
+- Fixed chat staying visible when the Chat Window HUD or all HUDs are hidden
 
 ## [3.2.9] - 2026-12-09
 
